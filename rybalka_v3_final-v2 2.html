@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Рыбалка: Ставропольский край PRO v3.2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#0b1320;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#hud{background:linear-gradient(180deg,#152238,#0f192a);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #243656;font-size:13px;gap:6px;flex-wrap:wrap}
+.badge{background:#1c2d4a;padding:4px 8px;border-radius:8px;border:1px solid #2e4875;font-weight:600;display:flex;align-items:center;gap:4px}
+#locBar{background:#101c30;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e3150}
+.navBtn{background:#22385e;border:1px solid #38588f;color:#fff;padding:5px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.navBtn:disabled{opacity:.35}
+#canvasWrap{position:relative;flex:1;width:100%;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#mentor{position:absolute;top:10px;left:10px;right:10px;max-width:360px;background:rgba(15,25,42,.92);border:1.5px solid #f59e0b;border-radius:12px;padding:8px 10px;display:none;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:5}
+#mentorAva{font-size:28px;line-height:1}
+#mentorTxt{font-size:12.5px;line-height:1.35;color:#fef3c7;flex:1}
+#mentorClose{background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 2px}
+#warnBanner{position:absolute;top:10px;right:10px;background:rgba(180,83,9,.92);border:1px solid #fbbf24;color:#fff;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;display:none;z-index:4}
+#toast{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:rgba(10,18,32,.92);border:1px solid #38bdf8;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10;max-width:85%}
+#tensionWrap{position:absolute;bottom:10px;left:12px;right:12px;background:rgba(10,18,32,.85);padding:8px;border-radius:10px;border:1px solid #2b426b;display:none}
+#tBarBg{height:12px;background:#1e293b;border-radius:6px;overflow:hidden;margin-top:4px}
+#tBar{height:100%;width:30%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .05s}
+#controls{background:#0f192a;padding:10px;border-top:1px solid #243656;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px}
+.gearBtn{flex:1;padding:7px 4px;border-radius:8px;border:1px solid #2e4875;background:#182742;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer}
+.gearBtn.active{background:#0284c7;color:#fff;border-color:#38bdf8}
+.gearBtn:disabled{opacity:.4}
+#actionBtn{width:100%;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(180deg,#16a34a,#15803d);box-shadow:0 4px 0 #14532d;cursor:pointer}
+#actionBtn.bite{background:linear-gradient(180deg,#ea580c,#c2410c);box-shadow:0 4px 0 #7c2d12;animation:pulse .5s infinite}
+#actionBtn.fight{background:linear-gradient(180deg,#2563eb,#1d4ed8);box-shadow:0 4px 0 #1e3a8a}
+#shopBtn{padding:10px 14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-weight:700;cursor:pointer;position:relative}
+.glow{box-shadow:0 0 0 3px #facc15 !important;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.modal{position:fixed;inset:0;background:rgba(5,10,20,.92);z-index:20;display:none;flex-direction:column;padding:12px}
+.modalHead{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #243656}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tab{flex:1;padding:8px;border-radius:8px;border:1px solid #2e4875;background:#16243d;color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer}
+.tab.active{background:#2563eb;color:#fff}
+#shopList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
+.card{background:#152238;border:1px solid #2a4066;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card.gift{border-color:#22c55e;background:linear-gradient(90deg,#143326,#152238)}
+.card.hot{border-color:#ef4444;background:linear-gradient(90deg,#3b151e,#152238)}
+.buyBtn{background:#16a34a;border:none;color:#fff;padding:7px 11px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.buyBtn:disabled{background:#334155;color:#94a3b8}
+.slotCard{background:#16243d;border:1px solid #334e7d;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="badge" onclick="openSaves()" style="cursor:pointer">👤 <span id="pName">Рыбак</span></div>
+  <div class="badge">⭐ Ур. <span id="lvl">1</span> (<span id="xp">0</span>/<span id="xpMax">100</span>)</div>
+  <div class="badge">💰 <span id="money">60</span> ₽</div>
+  <button class="badge" onclick="manualSave()" style="cursor:pointer">💾</button>
+</div>
+
+<div id="locBar">
+  <button class="navBtn" id="prevLoc" onclick="changeLoc(-1)">◀</button>
+  <div style="text-align:center">
+    <div id="locName" style="font-weight:800;font-size:14px">Ртищев пруд</div>
+    <div id="locSub" style="font-size:11px;color:#94a3b8">Ур. 1+ • Карась, Плотва, Окунь</div>
+  </div>
+  <button class="navBtn" id="nextLoc" onclick="changeLoc(1)">▶</button>
+</div>
+
+<div id="canvasWrap">
+  <canvas id="c"></canvas>
+  <div id="mentor">
+    <div id="mentorAva">👴</div>
+    <div id="mentorTxt"></div>
+    <button id="mentorClose" onclick="hideMentor()">✕</button>
+  </div>
+  <div id="warnBanner">⚠️ Воблер изношен (≤20%)! Риск зацепа</div>
+  <div id="toast"></div>
+  <div id="tensionWrap">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+      <span id="fightInfo">Вываживание...</span>
+      <span id="slackTimer" style="color:#fbbf24"></span>
+    </div>
+    <div id="tBarBg"><div id="tBar"></div></div>
+  </div>
+</div>
+
+<div id="controls">
+  <div class="row">
+    <button class="gearBtn active" id="g_float" onclick="setGear('float')">🎈 Поплавок</button>
+    <button class="gearBtn" id="g_spin" onclick="setGear('spin')">🐟 Спиннинг (15 ур)</button>
+    <button class="gearBtn" id="g_feeder" onclick="setGear('feeder')">🔔 Донка (30 ур)</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;padding:0 2px">
+    <span id="equipInfo">Волжанка • Cobra • Червь (10)</span>
+    <span id="condInfo">Палка 100% | Кат 100%</span>
+  </div>
+  <div class="row">
+    <button id="actionBtn" onmousedown="pressAction(true)" onmouseup="pressAction(false)" ontouchstart="pressAction(true)" ontouchend="pressAction(false)">🎣 ЗАБРОСИТЬ</button>
+    <button id="shopBtn" onclick="openShop()">🛒 Магазин <span id="hotTag" style="display:none;background:#ef4444;font-size:10px;padding:1px 5px;border-radius:6px;margin-left:3px">🔥15с</span></button>
+  </div>
+</div>
+
+<div class="modal" id="saveModal" style="display:flex">
+  <div class="modalHead">
+    <div style="font-weight:800;font-size:16px">🎣 Рыбалка: Ставропольский край</div>
+  </div>
+  <div style="margin:10px 0;font-size:13px;color:#94a3b8">Выбери сохранение или начни новую игру:</div>
+  <div id="slotsWrap" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<div class="modal" id="shopModal">
+  <div class="modalHead">
+    <div style="font-weight:800;font-size:15px">🛒 Рыболовный магазин</div>
+    <button class="navBtn" onclick="closeShop()">Закрыть ✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="t_bait" onclick="setTab('bait')">🪱 Наживки</button>
+    <button class="tab" id="t_rods" onclick="setTab('rods')">🎣 Снасти</button>
+    <button class="tab" id="t_auc" onclick="setTab('auc')">🔨 Аукцион</button>
+    <button class="tab" id="t_rep" onclick="setTab('rep')">🔧 Ремонт</button>
+  </div>
+  <div id="shopList"></div>
+</div>
+
+<script>
+const LOCS=[
+  {id:0,name:"Ртищев пруд",lvl:1,type:"rtish",desc:"Карась, Плотва, Окунь",fish:[
+    {n:"Карась",w:[0.2,1.1],p:14,x:18,g:"float"},{n:"Плотва",w:[0.15,0.7],p:12,x:15,g:"float"},
+    {n:"Окунь",w:[0.2,1.2],p:18,x:24,g:"spin"},{n:"Линь",w:[0.4,1.8],p:26,x:32,g:"feeder"}
+  ]},
+  {id:1,name:"Комсомольский пруд",lvl:5,type:"koms",desc:"Карп, Лещ, Судак",fish:[
+    {n:"Подлещик",w:[0.4,1.5],p:24,x:30,g:"float"},{n:"Карп",w:[1.2,4.5],p:45,x:55,g:"feeder"},
+    {n:"Судак",w:[0.8,3.2],p:52,x:65,g:"spin"}
+  ]},
+  {id:2,name:"Кравцово озеро",lvl:12,type:"krav",desc:"Щука, Краснопёрка, Карась",fish:[
+    {n:"Краснопёрка",w:[0.2,0.9],p:28,x:35,g:"float"},{n:"Щука",w:[1.0,5.5],p:68,x:85,g:"spin"},
+    {n:"Сазан",w:[2.0,7.0],p:80,x:95,g:"feeder"}
+  ]},
+  {id:3,name:"Б. Ставропольский канал",lvl:20,type:"bsk",desc:"Жерех, Голавль, Усач",fish:[
+    {n:"Голавль",w:[0.5,2.2],p:65,x:80,g:"float"},{n:"Жерех",w:[1.5,5.0],p:95,x:120,g:"spin"},
+    {n:"Усач",w:[1.8,6.5],p:110,x:135,g:"feeder"}
+  ]},
+  {id:4,name:"Новотроицкое вдхр.",lvl:30,type:"novo",desc:"Толстолобик, Амур, Сом",fish:[
+    {n:"Белый амур",w:[2.5,9.0],p:140,x:170,g:"feeder"},{n:"Толстолобик",w:[3.0,12.0],p:165,x:200,g:"float"},
+    {n:"Трофейный судак",w:[2.5,7.5],p:155,x:185,g:"spin"}
+  ]},
+  {id:5,name:"Сенгилеевское вдхр.",lvl:40,type:"seng",desc:"Гигантский сом, Сазан, Щука",fish:[
+    {n:"Гигантский сом",w:[8.0,28.0],p:320,x:400,g:"feeder"},{n:"Матёрая щука",w:[4.0,13.0],p:240,x:290,g:"spin"},
+    {n:"Трофейный сазан",w:[5.0,16.0],p:270,x:330,g:"feeder"}
+  ]}
+];
+
+const RODS=[
+  {id:"r1",n:"Волжанка Рапира",maxW:2.5,cost:0},{id:"r2",n:"Kaida Silver",maxW:5.5,cost:220},
+  {id:"r3",n:"Zetrix Azura",maxW:10.0,cost:650},{id:"r4",n:"Favorite Skyline",maxW:18.0,cost:1600},
+  {id:"r5",n:"Shimano Beastmaster",maxW:32.0,cost:3800}
+];
+const REELS=[
+  {id:"c1",n:"Cobra CB140",pwr:1.0,cost:0},{id:"c2",n:"Ryobi Ecusima",pwr:1.4,cost:200},
+  {id:"c3",n:"Okuma Ceymar",pwr:1.9,cost:600},{id:"c4",n:"Daiwa Ninja",pwr:2.6,cost:1500},
+  {id:"c5",n:"Shimano TwinPower",pwr:3.5,cost:3500}
+];
+const BAITS=[
+  {id:"b_worm",n:"Червь (10 шт.)",gear:"float",pack:10,cost:25,bonus:1.0},
+  {id:"b_corn",n:"Кукуруза (10 шт.)",gear:"float",pack:10,cost:55,bonus:1.3},
+  {id:"b_boil",n:"Бойлы + кормушка (10 шт.)",gear:"feeder",pack:10,cost:90,bonus:1.4},
+  {id:"w_ion",n:"Воблер Kosadaka Ion",gear:"spin",wob:true,cost:180,bonus:1.25},
+  {id:"w_orb",n:"Воблер ZipBaits Orbit 110",gear:"spin",wob:true,cost:450,bonus:1.55}
+];
+
+let slotIdx=0, S=null, shopTab="bait", aucLots=[], hotDeal=null, hotTimer=0;
+let st="idle", waitT=0, biteT=0, fish=null, tension=30, dist=15, holding=false, slackLeft=0, ripA=0, castP=0;
+
+function defState(name){
+  return {
+    name:name||"Рыбак",lvl:1,xp:0,money:60,loc:0,gear:"float",
+    rod:"r1",rodCond:100,reel:"c1",reelCond:100,
+    ownedRods:["r1"],ownedReels:["c1"],
+    baits:{b_worm:10,b_corn:0,b_boil:0},
+    wobs:{w_ion:0,w_orb:0},
+    selBait:{float:"b_worm",spin:"w_ion",feeder:"b_boil"},
+    mentorOff:false,mStep:0,ts:Date.now()
+  };
+}
+
+function getSlots(){
+  try{return JSON.parse(localStorage.getItem("stav_fish_v3")||"[null,null,null]");}catch(e){return [null,null,null];}
+}
+function saveSlots(arr){localStorage.setItem("stav_fish_v3",JSON.stringify(arr));}
+function autoSave(){
+  if(!S)return;
+  S.ts=Date.now();
+  let arr=getSlots();arr[slotIdx]=S;saveSlots(arr);
+}
+function manualSave(){autoSave();toast("💾 Игра сохранена!");}
+
+function openSaves(){
+  renderSlots();
+  document.getElementById("saveModal").style.display="flex";
+}
+function renderSlots(){
+  let arr=getSlots(), wrap=document.getElementById("slotsWrap");
+  wrap.innerHTML="";
+  arr.forEach((d,i)=>{
+    let div=document.createElement("div");div.className="slotCard";
+    if(d){
+      let dt=new Date(d.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      div.innerHTML=`<div><div style="font-weight:800;font-size:15px">${d.name}</div>
+        <div style="font-size:12px;color:#94a3b8">Ур. ${d.lvl} • ${d.money} ₽ • ${LOCS[d.loc].name} (${dt})</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="buyBtn" onclick="loadSlot(${i})">Играть</button>
+          <button class="navBtn" style="background:#7f1d1d;border-color:#ef4444" onclick="delSlot(${i})">🗑️</button>
+        </div>`;
+    }else{
+      div.innerHTML=`<div><div style="font-weight:700;color:#94a3b8">Слот #${i+1} — Пусто</div></div>
+        <button class="buyBtn" style="background:#2563eb" onclick="newGame(${i})">➕ Новая игра</button>`;
+    }
+    wrap.appendChild(div);
+  });
+}
+function newGame(i){
+  let nm=prompt("Введи имя рыбака / название сохранения:","Рыбак #"+(i+1));
+  if(nm===null)return;
+  slotIdx=i;S=defState(nm.trim()||("Рыбак #"+(i+1)));
+  autoSave();startSession();
+}
+function loadSlot(i){
+  let arr=getSlots();if(!arr[i])return;
+  slotIdx=i;S=arr[i];startSession();
+}
+function delSlot(i){
+  if(!confirm("Удалить это сохранение?"))return;
+  let arr=getSlots();arr[i]=null;saveSlots(arr);renderSlots();
+}
+function startSession(){
+  document.getElementById("saveModal").style.display="none";
+  genAuction();updateUI();
+}
+
+function toast(msg){
+  let t=document.getElementById("toast");t.textContent=msg;t.style.opacity=1;
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.opacity=0,2100);
+}
+
+function updateMentor(){
+  let m=document.getElementById("mentor"), txt=document.getElementById("mentorTxt");
+  let ab=document.getElementById("actionBtn"), sb=document.getElementById("shopBtn"), nl=document.getElementById("nextLoc");
+  ab.classList.remove("glow");sb.classList.remove("glow");nl.classList.remove("glow");
+  if(!S || S.mentorOff || S.lvl>5){m.style.display="none";return;}
+  m.style.display="flex";
+  if(S.lvl===5 && S.loc===0){
+    txt.innerHTML="<b>Дед Михалыч:</b> Ты уже 5-го уровня! Открылся <b>Комсомольский пруд</b> — жми стрелку <b>▶</b> сверху!";
+    nl.classList.add("glow");
+  }else if(S.mStep===0){
+    txt.innerHTML="<b>Дед Михалыч:</b> Здорово, внучок! Мы на Ртищевом пруду. Жми <b>ЗАБРОСИТЬ</b>, чтобы закинуть поплавок!";
+    ab.classList.add("glow");
+  }else if(S.mStep===1){
+    txt.innerHTML="<b>Дед Михалыч:</b> С почином! Загляни в <b>Магазин</b> — там снасти, наживки, аукцион и ремонт.";
+    sb.classList.add("glow");
+  }else{
+    txt.innerHTML="<b>Дед Михалыч:</b> Лови рыбу, копи на снасти <b>Kaida</b> и следи за износом палки и катушки!";
+  }
+}
+function hideMentor(){if(S){S.mentorOff=true;autoSave();updateMentor();}}
+
+function updateUI(){
+  if(!S)return;
+  document.getElementById("pName").textContent=S.name;
+  document.getElementById("lvl").textContent=S.lvl;
+  let need=S.lvl*100;
+  document.getElementById("xp").textContent=S.xp;
+  document.getElementById("xpMax").textContent=need;
+  document.getElementById("money").textContent=S.money;
+
+  let L=LOCS[S.loc];
+  document.getElementById("locName").textContent=L.name;
+  document.getElementById("locSub").textContent=`Ур. ${L.lvl}+ • ${L.desc}`;
+  document.getElementById("prevLoc").disabled=S.loc<=0;
+  document.getElementById("nextLoc").disabled=S.loc>=LOCS.length-1 || S.lvl<LOCS[S.loc+1].lvl;
+
+  document.getElementById("g_spin").disabled=S.lvl<15;
+  document.getElementById("g_feeder").disabled=S.lvl<30;
+  ["float","spin","feeder"].forEach(g=>{
+    document.getElementById("g_"+g).classList.toggle("active",S.gear===g);
+  });
+
+  let rod=RODS.find(r=>r.id===S.rod), reel=REELS.find(r=>r.id===S.reel);
+  let bStr="";
+  if(S.gear==="spin"){
+    let wid=S.selBait.spin, wc=S.wobs[wid]||0;
+    let wb=BAITS.find(b=>b.id===wid);
+    bStr=wc>0?`${wb.n} (${Math.round(wc)}%)`:"Нет воблера";
+    document.getElementById("warnBanner").style.display=(wc>0 && wc<=20)?"block":"none";
+  }else{
+    let bid=S.selBait[S.gear], cnt=S.baits[bid]||0;
+    let bb=BAITS.find(b=>b.id===bid);
+    bStr=`${bb.n.split(" (")[0]} (${cnt} шт)`;
+    document.getElementById("warnBanner").style.display="none";
+  }
+  document.getElementById("equipInfo").textContent=`${rod.n} • ${reel.n} • ${bStr}`;
+  document.getElementById("condInfo").textContent=`Палка ${Math.round(S.rodCond)}% | Кат ${Math.round(S.reelCond)}%`;
+  updateMentor();
+}
+
+function changeLoc(d){
+  if(st!=="idle")return toast("Сначала вытащи снасть!");
+  let n=S.loc+d;
+  if(n<0||n>=LOCS.length)return;
+  if(S.lvl<LOCS[n].lvl)return toast(`Нужен ${LOCS[n].lvl} уровень!`);
+  S.loc=n;autoSave();updateUI();
+}
+function setGear(g){
+  if(st!=="idle")return toast("Нельзя менять во время ловли!");
+  if(g==="spin"&&S.lvl<15)return;
+  if(g==="feeder"&&S.lvl<30)return;
+  S.gear=g;autoSave();updateUI();
+}
+
+function needsGift(){
+  let noBaits=(S.baits.b_worm<=0 && S.baits.b_corn<=0 && S.baits.b_boil<=0 && S.wobs.w_ion<=0 && S.wobs.w_orb<=0);
+  let brokenGear=(S.rodCond<5 || S.reelCond<5);
+  let repCost=Math.ceil((100-S.rodCond)*0.4+(100-S.reelCond)*0.4);
+  return (noBaits && S.money<25) || (brokenGear && S.money<repCost);
+}
+function claimGift(){
+  let msg=[];
+  if(S.baits.b_worm<=0 && S.money<25){
+    S.baits.b_worm=10;S.gear="float";S.selBait.float="b_worm";
+    msg.push("10 червей");
+  }
+  if(S.rodCond<5 || S.reelCond<5){
+    S.rod="r1";S.reel="c1";
+    if(S.rodCond<30)S.rodCond=30;
+    if(S.reelCond<30)S.reelCond=30;
+    msg.push("починку базовых снастей до 30%");
+  }
+  toast("🎁 Дед выдал: "+msg.join(" и "));
+  autoSave();updateUI();renderShop();
+}
+
+function pressAction(down){
+  if(!S)return;
+  if(st==="fight"){holding=down;return;}
+  if(!down)return;
+  if(st==="idle"){
+    if(S.rodCond<5 || S.reelCond<5){
+      return toast(needsGift()?"Снасть сломана! Забери 🎁 Подарок рыбака в магазине":"Снасть сломана! Почини в магазине");
+    }
+    if(S.gear==="spin"){
+      let wid=S.selBait.spin;
+      if((S.wobs[wid]||0)<=0)return toast(needsGift()?"Нет приманок! Забери 🎁 Подарок в магазине":"Купи воблер в магазине!");
+    }else{
+      let bid=S.selBait[S.gear];
+      if((S.baits[bid]||0)<=0)return toast(needsGift()?"Нет наживки! Забери 🎁 Подарок в магазине":"Закончилась наживка! Купи в магазине");
+      S.baits[bid]--;
+    }
+    st="wait";waitT=1.5+Math.random()*2.5;castP=0;ripA=1;
+    let ab=document.getElementById("actionBtn");
+    ab.textContent="⏳ Ждём поклёвку...";ab.className="";
+    if(S.mStep===0)S.mStep=1;
+    autoSave();updateUI();
+  }else if(st==="wait"){
+    st="idle";resetBtn();toast("Вымотал снасть");
+  }else if(st==="bite"){
+    startFight();
+  }
+}
+
+function resetBtn(){
+  let ab=document.getElementById("actionBtn");
+  ab.textContent="🎣 ЗАБРОСИТЬ";ab.className="";
+  document.getElementById("tensionWrap").style.display="none";
+}
+
+function startFight(){
+  st="fight";holding=true;tension=35;
+  dist=S.gear==="float"?14:24;
+  slackLeft=S.gear==="float"?3.0:5.0;
+  let L=LOCS[S.loc];
+  let pool=L.fish.filter(f=>f.g===S.gear);
+  if(!pool.length)pool=L.fish;
+  let base=pool[Math.floor(Math.random()*pool.length)];
+  let w=+(base.w[0]+Math.random()*(base.w[1]-base.w[0])).toFixed(2);
+  let bId=S.gear==="spin"?S.selBait.spin:S.selBait[S.gear];
+  let bObj=BAITS.find(b=>b.id===bId)||{bonus:1};
+  fish={n:base.n,w:w,p:Math.round(base.p*(0.8+w/base.w[1]*0.6)*bObj.bonus),x:Math.round(base.x*(0.8+w/base.w[1]*0.5))};
+  let ab=document.getElementById("actionBtn");
+  ab.textContent="💪 ТЯНУТЬ (УДЕРЖИВАЙ)";ab.className="fight";
+  document.getElementById("tensionWrap").style.display="block";
+}
+
+function winFish(){
+  st="idle";holding=false;resetBtn();
+  S.money+=fish.p;S.xp+=fish.x;
+  let wear=Math.min(6,0.6+fish.w*0.25);
+  S.rodCond=Math.max(0,S.rodCond-wear);
+  S.reelCond=Math.max(0,S.reelCond-wear*0.9);
+  if(S.gear==="spin"){
+    let wid=S.selBait.spin;
+    S.wobs[wid]=Math.max(0,(S.wobs[wid]||0)-wear*1.4);
+    if(S.wobs[wid]<=20 && S.wobs[wid]>0 && Math.random()<0.25){
+      S.wobs[wid]=0;toast(`⚠️ Изношенный воблер зацепился и оторвался!`);
+    }
+  }
+  while(S.xp>=S.lvl*100){S.xp-=S.lvl*100;S.lvl++;toast(`🎉 Новый уровень: ${S.lvl}!`);}
+  toast(`🐟 Поймано: ${fish.n} (${fish.w} кг) +${fish.p} ₽`);
+  autoSave();updateUI();
+}
+
+function loseFish(reason){
+  st="idle";holding=false;resetBtn();
+  if(reason==="snap"){
+    S.rodCond=Math.max(0,S.rodCond-8);
+    S.reelCond=Math.max(0,S.reelCond-7);
+    if(S.gear==="spin"){
+      let wid=S.selBait.spin;
+      if((S.wobs[wid]||0)<=20)S.wobs[wid]=0;
+    }
+    toast("💥 Обрыв лески! Снасти сильно износились");
+  }else{
+    toast("💨 Слабина лески — рыба сошла!");
+  }
+  autoSave();updateUI();
+}
+
+// Shop & Auction
+function genAuction(){
+  const names=["Рыбак_26","Ставрополец","Михалыч","Карпятник","Щукарь"];
+  aucLots=[];
+  for(let i=0;i<3;i++){
+    let isRod=Math.random()<0.5;
+    let item=isRod?RODS[1+Math.floor(Math.random()*(RODS.length-1))]:REELS[1+Math.floor(Math.random()*(REELS.length-1))];
+    let cond=45+Math.floor(Math.random()*35);
+    let price=Math.round(item.cost*(0.45+Math.random()*0.15));
+    aucLots.push({seller:names[Math.floor(Math.random()*names.length)],isRod,item,cond,price,sold:false});
+  }
+}
+setInterval(()=>{
+  if(hotTimer>0){
+    hotTimer--;
+    document.getElementById("hotTag").textContent=`🔥${hotTimer}с`;
+    if(hotTimer===0){hotDeal=null;document.getElementById("hotTag").style.display="none";if(shopTab==="auc")renderShop();}
+  }else if(Math.random()<0.12 && S){
+    let isRod=Math.random()<0.5;
+    let item=isRod?RODS[2+Math.floor(Math.random()*3)]:REELS[2+Math.floor(Math.random()*3)];
+    hotDeal={isRod,item,price:Math.round(item.cost*0.52)};
+    hotTimer=15;
+    let ht=document.getElementById("hotTag");ht.style.display="inline";ht.textContent="🔥15с";
+    if(shopTab==="auc")renderShop();
+  }
+},1000);
+
+function openShop(){
+  if(S && S.mStep===1){
+    S.mStep=2;
+    autoSave();
+    updateMentor();
+  }
+  document.getElementById("shopModal").style.display="flex";
+  renderShop();
+}
+function closeShop(){document.getElementById("shopModal").style.display="none";updateUI();}
+function setTab(t){
+  shopTab=t;
+  ["bait","rods","auc","rep"].forEach(x=>document.getElementById("t_"+x).classList.toggle("active",x===t));
+  renderShop();
+}
+function renderShop(){
+  let el=document.getElementById("shopList");el.innerHTML="";
+  if(shopTab==="bait"){
+    if(needsGift()){
+      el.innerHTML+=`<div class="card gift"><div><div style="font-weight:800;color:#4ade80">🎁 Подарок рыбака</div>
+        <div style="font-size:12px;color:#cbd5e1">Выручаем без денег: черви или починка базовой снасти</div></div>
+        <button class="buyBtn" onclick="claimGift()">Забрать</button></div>`;
+    }
+    BAITS.forEach(b=>{
+      let lock=(b.gear==="spin"&&S.lvl<15)||(b.gear==="feeder"&&S.lvl<30);
+      let info=b.wob?`Прочность: ${Math.round(S.wobs[b.id]||0)}%`:`В сумке: ${S.baits[b.id]||0} шт`;
+      let sel=S.selBait[b.gear]===b.id;
+      el.innerHTML+=`<div class="card"><div><div style="font-weight:700">${b.n} ${sel?"✅":""}</div>
+        <div style="font-size:12px;color:#94a3b8">${info} • Бонус x${b.bonus}</div></div>
+        <div style="display:flex;gap:5px">
+          ${(!b.wob && (S.baits[b.id]||0)>0 && !sel)?`<button class="navBtn" onclick="S.selBait['${b.gear}']='${b.id}';autoSave();renderShop()">Взять</button>`:""}
+          ${(b.wob && (S.wobs[b.id]||0)>0 && !sel)?`<button class="navBtn" onclick="S.selBait['spin']='${b.id}';autoSave();renderShop()">Взять</button>`:""}
+          <button class="buyBtn" ${lock||S.money<b.cost?"disabled":""} onclick="buyBait('${b.id}')">${lock?"Закрыто":b.cost+" ₽"}</button>
+        </div></div>`;
+    });
+  }else if(shopTab==="rods"){
+    el.innerHTML+=`<div style="font-size:12px;color:#94a3b8;font-weight:700">УДИЛИЩА</div>`;
+    RODS.forEach(r=>{
+      let own=S.ownedRods.includes(r.id), eq=S.rod===r.id;
+      el.innerHTML+=`<div class="card"><div><div style="font-weight:700">${r.n}</div>
+        <div style="font-size:12px;color:#94a3b8">Тест до ${r.maxW} кг</div></div>
+        <button class="buyBtn" ${eq?"disabled":(!own&&S.money<r.cost?"disabled":"")} onclick="buyEquip(true,'${r.id}')">${eq?"В руках":own?"Выбрать":r.cost+" ₽"}</button></div>`;
+    });
+    el.innerHTML+=`<div style="font-size:12px;color:#94a3b8;font-weight:700;margin-top:6px">КАТУШКИ</div>`;
+    REELS.forEach(c=>{
+      let own=S.ownedReels.includes(c.id), eq=S.reel===c.id;
+      el.innerHTML+=`<div class="card"><div><div style="font-weight:700">${c.n}</div>
+        <div style="font-size:12px;color:#94a3b8">Фрикцион x${c.pwr}</div></div>
+        <button class="buyBtn" ${eq?"disabled":(!own&&S.money<c.cost?"disabled":"")} onclick="buyEquip(false,'${c.id}')">${eq?"В руках":own?"Выбрать":c.cost+" ₽"}</button></div>`;
+    });
+  }else if(shopTab==="auc"){
+    if(hotDeal){
+      el.innerHTML+=`<div class="card hot"><div><div style="font-weight:800;color:#f87171">🔥 СРОЧНАЯ СКИДКА (${hotTimer}с)!</div>
+        <div style="font-size:13px">${hotDeal.item.n} (100% нов.)</div></div>
+        <button class="buyBtn" style="background:#ef4444" ${S.money<hotDeal.price?"disabled":""} onclick="buyHot()">${hotDeal.price} ₽</button></div>`;
+    }
+    el.innerHTML+=`<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#94a3b8">Б/У лоты от игроков</span><button class="navBtn" onclick="genAuction();renderShop()">↻ Обновить</button></div>`;
+    aucLots.forEach((l,idx)=>{
+      el.innerHTML+=`<div class="card"><div><div style="font-weight:700">${l.item.n} <span style="color:#fbbf24;font-size:11px">(${l.cond}%)</span></div>
+        <div style="font-size:11.5px;color:#94a3b8">Продавец: ${l.seller}</div></div>
+        <button class="buyBtn" ${l.sold||S.money<l.price?"disabled":""} onclick="buyAuc(${idx})">${l.sold?"Продано":l.price+" ₽"}</button></div>`;
+    });
+  }else if(shopTab==="rep"){
+    let rc=Math.ceil((100-S.rodCond)*0.45), cc=Math.ceil((100-S.reelCond)*0.45);
+    el.innerHTML+=`<div class="card"><div><div style="font-weight:700">Ремонт удилища (${Math.round(S.rodCond)}%)</div></div>
+      <button class="buyBtn" ${rc===0||S.money<rc?"disabled":""} onclick="S.money-=${rc};S.rodCond=100;autoSave();renderShop()">${rc===0?"Идеал":rc+" ₽"}</button></div>`;
+    el.innerHTML+=`<div class="card"><div><div style="font-weight:700">Ремонт катушки (${Math.round(S.reelCond)}%)</div></div>
+      <button class="buyBtn" ${cc===0||S.money<cc?"disabled":""} onclick="S.money-=${cc};S.reelCond=100;autoSave();renderShop()">${cc===0?"Идеал":cc+" ₽"}</button></div>`;
+  }
+}
+
+function buyBait(id){
+  let b=BAITS.find(x=>x.id===id);if(S.money<b.cost)return;
+  S.money-=b.cost;
+  if(b.wob){S.wobs[id]=100;S.selBait.spin=id;}
+  else{S.baits[id]=(S.baits[id]||0)+b.pack;S.selBait[b.gear]=id;}
+  if(S.mStep===1)S.mStep=2;
+  autoSave();renderShop();
+}
+function buyEquip(isRod,id){
+  if(isRod){
+    let r=RODS.find(x=>x.id===id);
+    if(!S.ownedRods.includes(id)){if(S.money<r.cost)return;S.money-=r.cost;S.ownedRods.push(id);}
+    S.rod=id;S.rodCond=100;
+  }else{
+    let c=REELS.find(x=>x.id===id);
+    if(!S.ownedReels.includes(id)){if(S.money<c.cost)return;S.money-=c.cost;S.ownedReels.push(id);}
+    S.reel=id;S.reelCond=100;
+  }
+  autoSave();renderShop();
+}
+function buyAuc(idx){
+  let l=aucLots[idx];if(l.sold||S.money<l.price)return;
+  S.money-=l.price;l.sold=true;
+  if(l.isRod){if(!S.ownedRods.includes(l.item.id))S.ownedRods.push(l.item.id);S.rod=l.item.id;S.rodCond=l.cond;}
+  else{if(!S.ownedReels.includes(l.item.id))S.ownedReels.push(l.item.id);S.reel=l.item.id;S.reelCond=l.cond;}
+  toast("🔨 Куплено на аукционе!");autoSave();renderShop();
+}
+function buyHot(){
+  if(!hotDeal||S.money<hotDeal.price)return;
+  S.money-=hotDeal.price;
+  if(hotDeal.isRod){if(!S.ownedRods.includes(hotDeal.item.id))S.ownedRods.push(hotDeal.item.id);S.rod=hotDeal.item.id;S.rodCond=100;}
+  else{if(!S.ownedReels.includes(hotDeal.item.id))S.ownedReels.push(hotDeal.item.id);S.reel=hotDeal.item.id;S.reelCond=100;}
+  hotDeal=null;hotTimer=0;document.getElementById("hotTag").style.display="none";
+  toast("🔥 Урвал топ-снасть по скидке!");autoSave();renderShop();
+}
+
+// Canvas Drawing
+const cv=document.getElementById("c"), ctx=cv.getContext("2d");
+function resize(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;}
+window.addEventListener("resize",resize);resize();
+
+function drawTree(x,y,s){
+  ctx.fillStyle="#3e2723";ctx.fillRect(x-3*s,y-18*s,6*s,20*s);
+  const cols=["#1b4332","#2d6a4f","#40916c"];
+  [[-10,-22,13],[10,-20,12],[0,-30,15],[-5,-16,10],[7,-15,10]].forEach((c,i)=>{
+    ctx.fillStyle=cols[i%3];ctx.beginPath();ctx.arc(x+c[0]*s,y+c[1]*s,c[2]*s,0,Math.PI*2);ctx.fill();
+  });
+}
+function drawReed(x,y,t){
+  let sway=Math.sin(t*2+x)*3;
+  ctx.strokeStyle="#4d7c0f";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+sway*0.5,y-18,x+sway,y-36);ctx.stroke();
+  ctx.fillStyle="#5c3a21";ctx.beginPath();ctx.ellipse(x+sway*0.8,y-28,2.5,6,0.1,0,Math.PI*2);ctx.fill();
+}
+function drawLily(x,y,r,flower){
+  ctx.fillStyle="#15803d";ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,0.3,Math.PI*2-0.3);ctx.closePath();ctx.fill();
+  if(flower){
+    ctx.fillStyle="#fdf2f8";
+    for(let a=0;a<6;a++){ctx.beginPath();ctx.ellipse(x+Math.cos(a)*4,y-2+Math.sin(a)*2,4,2,a,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(x,y-2,2.2,0,Math.PI*2);ctx.fill();
+  }
+}
+
+let lastT=performance.now();
+function loop(now){
+  let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  let t=now/1000;
+
+  if(S){
+    if(st==="wait"){
+      castP=Math.min(1,castP+dt*3);
+      waitT-=dt;
+      if(waitT<=0){
+        st="bite";biteT=2.6;
+        let ab=document.getElementById("actionBtn");ab.textContent="⚡ ПОДСЕКАЙ!";ab.className="bite";
+      }
+    }else if(st==="bite"){
+      biteT-=dt;
+      if(biteT<=0){st="idle";resetBtn();toast("Ушла... Слишком поздно подсёк");}
+    }else if(st==="fight"){
+      let rod=RODS.find(r=>r.id===S.rod), reel=REELS.find(r=>r.id===S.reel);
+      let effMax=rod.maxW*(0.4+0.6*(S.rodCond/100));
+      let pullStr=reel.pwr*(0.5+0.5*(S.reelCond/100));
+      let fishForce=(fish.w/effMax)*32;
+      if(holding){
+        tension+=(fishForce-12)*dt*1.35;
+        dist-=(pullStr*4.2 - fish.w*0.18)*dt;
+        slackLeft=S.gear==="float"?3.0:5.0;
+        document.getElementById("slackTimer").textContent="";
+      }else{
+        tension-=38*dt;
+        dist+=2.4*dt;
+        slackLeft-=dt;
+        document.getElementById("slackTimer").textContent=`Слабина: ${Math.max(0,slackLeft).toFixed(1)}с`;
+        if(slackLeft<=0)loseFish("slack");
+      }
+      tension=Math.max(0,tension);
+      document.getElementById("tBar").style.width=Math.min(100,tension)+"%";
+      document.getElementById("fightInfo").textContent=`${fish.n} • Дист: ${Math.max(0,dist).toFixed(1)}м`;
+      if(tension>=100)loseFish("snap");
+      else if(dist<=1.0)winFish();
+    }
+  }
+
+  let W=cv.width, H=cv.height, hor=H*0.36;
+  ctx.clearRect(0,0,W,H);
+  let locType=S?LOCS[S.loc].type:"rtish";
+
+  let sky=ctx.createLinearGradient(0,0,0,hor);
+  if(locType==="koms"){sky.addColorStop(0,"#1e3a8a");sky.addColorStop(1,"#f97316");}
+  else{sky.addColorStop(0,"#0284c7");sky.addColorStop(1,"#bae6fd");}
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,hor);
+
+  ctx.fillStyle="rgba(254,240,138,.85)";ctx.beginPath();ctx.arc(W*0.78,hor*0.32,W*0.055,0,Math.PI*2);ctx.fill();
+
+  if(locType==="rtish"){
+    ctx.fillStyle="#14532d";ctx.fillRect(0,hor-12,W,16);
+    for(let x=20;x<W;x+=55)drawTree(x,hor+2,1.15);
+  }else if(locType==="koms"){
+    ctx.fillStyle="#334155";
+    [0.1,0.22,0.65,0.8].forEach((px,i)=>ctx.fillRect(W*px,hor-55-(i%2)*22,W*0.09,55+(i%2)*22));
+    ctx.fillStyle="#cbd5e1";ctx.fillRect(0,hor-8,W,10);
+  }else if(locType==="krav"){
+    ctx.fillStyle="#166534";ctx.beginPath();ctx.moveTo(0,hor);ctx.quadraticCurveTo(W*0.5,hor-35,W,hor);ctx.fill();
+  }else if(locType==="bsk"){
+    ctx.fillStyle="#94a3b8";ctx.beginPath();ctx.moveTo(0,hor-22);ctx.lineTo(W,hor-22);ctx.lineTo(W,hor+8);ctx.lineTo(0,hor+8);ctx.fill();
+  }else{
+    ctx.fillStyle=locType==="novo"?"#ca8a04":"#475569";
+    ctx.beginPath();ctx.moveTo(0,hor);ctx.quadraticCurveTo(W*0.3,hor-38,W*0.65,hor-12);ctx.lineTo(W,hor-28);ctx.lineTo(W,hor);ctx.fill();
+  }
+
+  let wat=ctx.createLinearGradient(0,hor,0,H);
+  wat.addColorStop(0,locType==="rtish"?"#0f4c5c":"#0369a1");
+  wat.addColorStop(1,"#082f49");
+  ctx.fillStyle=wat;ctx.fillRect(0,hor,W,H-hor);
+
+  ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1.5;
+  for(let y=hor+18;y<H;y+=26){
+    ctx.beginPath();
+    for(let x=0;x<W;x+=40)ctx.lineTo(x,y+Math.sin(t*2+x*0.03+y)*2.5);
+    ctx.stroke();
+  }
+
+  if(locType==="rtish"){
+    drawLily(W*0.18,H*0.62,22,true);drawLily(W*0.26,H*0.66,16,false);
+    drawLily(W*0.76,H*0.58,20,true);
+    for(let i=0;i<7;i++)drawReed(18+i*14,H*0.88,t);
+  }else if(locType==="krav"){
+    ctx.fillStyle="#15803d";ctx.beginPath();ctx.ellipse(W*0.48,hor+38,W*0.16,12,0,0,Math.PI*2);ctx.fill();
+    for(let i=-4;i<=4;i++)drawReed(W*0.48+i*12,hor+38,t);
+  }
+
+  let fx=W*0.5, fy=hor+(H-hor)*0.42;
+  if(st==="fight")fy=hor+(H-hor)*(0.15+(dist/30)*0.65);
+  if(st!=="idle"){
+    let bob=st==="bite"?Math.sin(t*28)*6:Math.sin(t*3)*2;
+    ctx.strokeStyle="rgba(255,255,255,.35)";
+    let r=(t*28)%26;
+    ctx.beginPath();ctx.ellipse(fx,fy,r,r*0.4,0,0,Math.PI*2);ctx.stroke();
+
+    if(st==="fight"){
+      ctx.fillStyle="rgba(15,23,42,.55)";
+      ctx.beginPath();ctx.ellipse(fx+Math.sin(t*14)*12,fy+6,18,6,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(fx,fy+bob-4,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(fx,fy+bob,4,0,Math.PI*2);ctx.fill();
+  }
+
+  let bend=st==="fight"?(tension/100)*55:4;
+  let rx=W*0.86, ry=H, tx=W*0.62, ty=H*0.56+bend;
+  ctx.strokeStyle="#1e293b";ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(rx,ry);ctx.quadraticCurveTo(W*0.74,H*0.72,tx,ty);ctx.stroke();
+  ctx.strokeStyle="#d97706";ctx.lineWidth=11;
+  ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(W*0.82,H*0.91);ctx.stroke();
+
+  if(st!=="idle"){
+    ctx.strokeStyle="rgba(226,232,240,.55)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(fx,fy);ctx.stroke();
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+renderSlots();
+</script>
+</body>
+</html>
